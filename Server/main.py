@@ -73,7 +73,7 @@ class RoomResponse(BaseModel):
 def get_current_user(db: Session = Depends(get_db)):
     user = db.query(models.User).first()
     if not user:
-        user = models.User(name="테스트 유저", points=100)
+        user = models.User(name="테스트 유저")
         db.add(user)
         db.commit()
         db.refresh(user)

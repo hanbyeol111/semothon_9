@@ -24,9 +24,10 @@ const STATUS = {
 
 /* ─── 임시 참여자 데이터 ─── */
 const MOCK_MEMBERS = [
-    { id: 1, name: '부지런한 북극곰', avatar: '🐻‍❄️', status: 'waiting',   time: '오후 2:14' },
-    { id: 2, name: '나',             avatar: '🙋',    status: 'waiting',   time: '오후 2:14', isMe: true },
-    { id: 3, name: '올찬 고양이',    avatar: '🐱',    status: 'completed', time: '오후 2:31' },
+    { id: 1, name: '부지런한 북극곰', avatar: '🐻‍❄️', status: 'completed',   time: '오후 2:14' },
+    { id: 2, name: '올찬 고양이',    avatar: '🐱',    status: 'waiting', time: '오후 2:31' },
+    { id: 3, name: '나',             avatar: '🙋',    status: 'waiting',   time: '오후 2:14', isMe: true },
+
 ];
 
 /* ─── 스타일 ─── */

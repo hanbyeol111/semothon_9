@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState /*, useRef*/ } from 'react';
 import MatchingRoom from './MatchingRoom';
 import styled, { keyframes } from '@emotion/styled';
 import { keyframes as kf } from '@emotion/react';
@@ -293,6 +293,7 @@ const CancelBtn = styled.button`
   &:hover { border-color: var(--color-primary); color: var(--color-primary); }
 `;
 
+
 /* ─── 컴포넌트 ─── */
 export default function Matching() {
     const [selectedType, setSelectedType]   = useState('전체');
@@ -305,13 +306,50 @@ export default function Matching() {
         ? MOCK_CHALLENGES
         : MOCK_CHALLENGES.filter(c => c.type === selectedType);
 
-    const handleJoin = (challenge) => {
+    const API = 'http://127.0.0.1:8000';
+    /*const pollingRef = useRef(null);
+
+    const stopPolling = () => {
+        if (pollingRef.current) {
+            clearInterval(pollingRef.current);
+            pollingRef.current = null;
+        }
+    }; */
+
+    const handleJoin = async (challenge) => {
         setMatchingItem(challenge);
         setMatchDone(false);
-        setTimeout(() => setMatchDone(true), 2500);
+        setTimeout(() => setMatchDone(true), 2500)
+
+        /*try {
+            // 1) 대기열 진입
+            const res = await fetch(`${API}/matching/join/${challenge.id}`, { method: 'POST' });
+            const data = await res.json();
+
+            if (data.matched) {
+                // 즉시 매칭됨
+                setMatchDone(true);
+                setRoomId(data.room_id);
+            } else {
+                // 대기 중 → 1초마다 polling
+                pollingRef.current = setInterval(async () => {
+                    const statusRes = await fetch(`${API}/matching/status`);
+                    const statusData = await statusRes.json();
+                    if (statusData.matched) {
+                        stopPolling();
+                        setMatchDone(true);
+                        setRoomId(statusData.room_id);
+                    }
+                }, 1000);
+            }
+        } catch (err) {
+            console.error('매칭 오류:', err);
+        } */
     };
 
-    const handleCancel = () => {
+    const handleCancel = async () => {
+        /*stopPolling();
+        await fetch(`${API}/matching/cancel`, { method: 'DELETE' }); */
         setMatchingItem(null);
         setMatchDone(false);
     };
