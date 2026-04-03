@@ -1,6 +1,7 @@
+import os, shutil
 import uvicorn
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from pydantic import BaseModel
@@ -317,6 +318,38 @@ def approve_partner_proof(room_id: int, target_user_id: int, db: Session = Depen
         msg += " 모든 인원이 인증을 완료하여 방이 종료되었습니다."
     return {"message": msg, "room_closed": room_closed}
 
+UPLOAD_DIR = "uploads"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+# [POST] 인증 사진 업로드 + 나의 status → completed
+@app.post("/rooms/{room_id}/certify", tags=["Rooms"])
+def certify_activity(
+    room_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    # 1) 이미지 저장
+    ext = file.filename.split(".")[-1]
+    filename = f"{room_id}_{current_user.id}.{ext}"
+    filepath = os.path.join(UPLOAD_DIR, filename)
+    with open(filepath, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+
+    # 2) RoomMember status → completed
+    member = db.query(models.RoomMember).filter_by(
+        room_id=room_id, user_id=current_user.id
+    ).first()
+    if not member:
+        raise HTTPException(status_code=404, detail="해당 방의 멤버가 아닙니다")
+    member.status = "completed"
+
+    # 3) Record 저장 (이미지 경로)
+    record = models.Record(user_id=current_user.id, content=filepath)
+    db.add(record)
+    db.commit()
+
+    return {"detail": "인증 완료", "image_path": filepath, "status": "completed"}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)

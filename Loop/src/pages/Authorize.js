@@ -266,33 +266,39 @@ export default function Authorize({ onBack, onSubmit }) {
     const [showCompletion, setShowCompletion] = useState(false);
     const [exiting, setExiting] = useState(false);
     const fileInputRef = useRef(null);
+    const [selectedFile, setSelectedFile] = useState(null);
 
     const handleFileChange = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const url = URL.createObjectURL(file);
-        setSelectedImage(url);
+        setSelectedFile(file);                          // ← 추가
+        setSelectedImage(URL.createObjectURL(file));
     };
 
     const openGallery = () => fileInputRef.current?.click();
 
-    const handleSubmit = () => {
-        if (!selectedImage) {
+    // handleSubmit 교체
+    const handleSubmit = async () => {
+        if (!selectedImage || !selectedFile) {
             alert('인증할 사진을 선택해주세요.');
             return;
         }
-        // TODO: API 연동 — FormData로 이미지 업로드
+
+        try {
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            await fetch(`http://127.0.0.1:8000/rooms/${roomId}/certify`, {
+                method: 'POST',
+                body: formData,
+            });
+        } catch (err) {
+            console.error('인증 업로드 실패:', err);
+        }
+
         setShowCompletion(true);
-
-        // 이펙트 재생 후 페이드 아웃 → navigate
-        setTimeout(() => {
-            setExiting(true);
-            onSubmit?.();
-        }, 1800);
-
-        setTimeout(() => {
-            navigate('/myactivity');
-        }, 2200);
+        setTimeout(() => { setExiting(true); onSubmit?.(); }, 1800);
+        setTimeout(() => { navigate('/myactivity'); }, 2200);
     };
 
     /* ── 완료 화면 ── */

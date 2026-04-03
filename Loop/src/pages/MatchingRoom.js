@@ -278,7 +278,7 @@ const ModalBtn = styled.button`
 `;
 
 /* ─── 컴포넌트 ─── */
-export default function MatchingRoom({ activity, onBack, onEnd }) {
+export default function MatchingRoom({ activity, onBack, onEnd, roomId }) {
     const navigate = useNavigate();
     const [members, setMembers] = useState(MOCK_MEMBERS);
     const [showConfirm, setShowConfirm] = useState(false);
@@ -301,6 +301,7 @@ export default function MatchingRoom({ activity, onBack, onEnd }) {
     if (showAuthorize) {
         return (
             <Authorize
+                roomId={activity?.id} // 추가
                 onBack={() => setShowAuthorize(false)}
                 onSubmit={() => {
                     setMembers(prev =>
